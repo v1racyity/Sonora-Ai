@@ -5,31 +5,30 @@ Sonora AI — русскоязычный ИИ-помощник проекта So
 ## Архитектура
 - Frontend: HTML/CSS/JavaScript на GitHub Pages.
 - API gateway: Supabase Edge Function `chat`.
-- Inference: собственный сервер Ollama с открытой моделью `qwen3:4b` по умолчанию.
+- Inference: Cloudflare Workers AI с открытой моделью Qwen 3.8 27B.
 
-Это собственная инфраструктура запуска открытой модели, а не обучение нейросети с нуля. Для генерации нужен отдельный постоянно работающий сервер с подходящей RAM/VRAM: GitHub Pages и Supabase Edge Functions не предоставляют GPU.
+Модель размещается на инфраструктуре Cloudflare, а код сайта и серверная логика Sonora AI остаются в нашем GitHub/Supabase. Это не обучение нейросети с нуля и не собственный физический сервер.
 
-## Сервер модели
-На Linux-сервере с Docker:
-```bash
-docker compose up -d
-docker exec -it sonora-model ollama pull qwen3:4b
-```
-Ollama привязан к localhost:11434. Не публикуйте этот порт напрямую в интернет. Настройте защищённый HTTPS reverse proxy с авторизацией, доступный Supabase Edge Function.
+## Бесплатный лимит
+Workers AI предоставляет 10 000 Neurons в день бесплатно на Free-плане. Лимит общий для использования Workers AI в аккаунте и сбрасывается ежедневно в 00:00 UTC. При исчерпании дневной квоты новые запросы остановятся до сброса лимита. У некоторых моделей могут быть дополнительные требования к оплате; выбранная модель должна быть доступна на Free-плане.
 
-## Secrets в Supabase
-- `SONORA_MODEL_URL` — HTTPS URL защищённого прокси к Ollama (без завершающего слеша).
-- `SONORA_MODEL_NAME` — модель, по умолчанию `qwen3:4b`.
-- `SONORA_GATEWAY_KEY` — необязательный общий Bearer secret, который должен проверять reverse proxy.
+## Подключение Cloudflare
+1. Создайте бесплатный аккаунт Cloudflare.
+2. Откройте Workers AI в панели Cloudflare и создайте API Token с правами Workers AI Read и Workers AI Edit.
+3. Скопируйте Account ID.
+4. В Supabase → Edge Functions → Secrets добавьте:
+   - `CLOUDFLARE_ACCOUNT_ID` — Account ID из Cloudflare.
+   - `CLOUDFLARE_API_TOKEN` — созданный API Token (никому его не отправляйте в чат и не добавляйте в GitHub).
+   - `SONORA_MODEL_NAME` — необязательно; по умолчанию `@cf/qwen/qwen3.8-27b`.
 
-Разверните `supabase/functions/chat/index.ts` как функцию `chat` с JWT verification. Не размещайте секреты в браузере или GitHub.
+Не размещайте Cloudflare API Token в браузере или публичном репозитории. Он должен храниться только в секретах Supabase.
 
-## Тест
+## API
 POST на `/functions/v1/chat`:
 ```json
 {"messages":[{"role":"user","content":"Привет! Представься."}]}
 ```
-Успешный ответ содержит `reply`, `model`, `provider: "sonora-self-hosted"`.
+Успешный ответ содержит `reply`, `model` и `provider: "cloudflare-workers-ai"`.
 
 ## Ограничения
-Пока не настроены сервер модели и secrets, API вернёт `MODEL_NOT_CONFIGURED`. Публичные API-ключи разработчиков, квоты и биллинг — следующий этап.
+Пока секреты Cloudflare не добавлены в Supabase, API вернёт `CLOUDFLARE_NOT_CONFIGURED`. Бесплатный дневной лимит не гарантирует неограниченную работу или доступность без перерывов.
