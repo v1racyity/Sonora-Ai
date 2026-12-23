@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff">
+<meta name="description" content="Sonora AI — умный помощник от SonoraLab."><title>Sonora AI</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#"><span class="brand-mark">S</span><span>Sonora<span class="accent">AI</span></span></a>
+<button class="new-chat" id="newChat">＋ Новый чат</button><div class="side-label">ИСТОРИЯ</div><nav id="history" class="history"></nav>
+<div class="side-bottom"><a href="https://sonoralab.online" target="_blank" rel="noreferrer">SonoraLab ↗</a><span>Sonora AI · Beta</span></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="mobile-menu" id="menuToggle" aria-label="Открыть меню">☰</button><span class="model">Sonora AI <span>●</span></span><a class="lab-link" href="https://sonoralab.online" target="_blank" rel="noreferrer">SonoraLab ↗</a></header>
+<section class="conversation" id="conversation">
+<div class="welcome" id="welcome"><div class="welcome-logo">S</div><p class="eyebrow">ВАШ УМНЫЙ ПОМОЩНИК</p><h1>Привет! Чем могу<br><span>помочь сегодня?</span></h1><p class="sub">Задавайте вопросы, придумывайте идеи и создавайте новое вместе с Sonora AI.</p>
+<div class="suggestions">
+<button class="suggestion" data-prompt="Помоги придумать концепцию музыкального релиза">✦ Идея для релиза<small>Музыка и творчество</small></button>
+<button class="suggestion" data-prompt="Напиши красивый и профессиональный текст">✎ Написать текст<small>Посты и описания</small></button>
+<button class="suggestion" data-prompt="Объясни сложную тему простыми словами">⌘ Объяснить тему<small>Учёба и знания</small></button>
+<button class="suggestion" data-prompt="Помоги разработать сайт">◇ Создать проект<small>Идеи и технологии</small></button>
+</div></div><div class="messages" id="messages" aria-live="polite"></div>
+</section>
+<footer class="composer-wrap"><form id="chatForm" class="composer"><textarea id="prompt" rows="1" placeholder="Напишите сообщение..." aria-label="Сообщение"></textarea><button id="send" type="submit" aria-label="Отправить">↑</button></form><p class="disclaimer">Sonora AI может допускать ошибки. Проверяйте важную информацию.</p></footer>
+</main></div><script src="config.js"></script><script src="app.js"></script>
+</body></html>
