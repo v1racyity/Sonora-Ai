@@ -1,0 +1,15 @@
+(() => {
+const $=s=>document.querySelector(s), messagesEl=$("#messages"),welcome=$("#welcome"),promptEl=$("#prompt"),historyEl=$("#history"),form=$("#chatForm"),send=$("#send");
+let chats=JSON.parse(localStorage.getItem("sonora-ai-chats")||"[]"),activeId=null,busy=false;
+const save=()=>localStorage.setItem("sonora-ai-chats",JSON.stringify(chats)),active=()=>chats.find(c=>c.id===activeId);
+function renderHistory(){historyEl.innerHTML="";[...chats].reverse().forEach(c=>{const b=document.createElement("button");b.textContent=c.title||"Новый диалог";b.onclick=()=>openChat(c.id);historyEl.append(b)})}
+function bubble(role,text,extra=""){const wrap=document.createElement("div");wrap.className="message "+role;if(role==="assistant"){const av=document.createElement("div");av.className="avatar";av.textContent="S";wrap.append(av)}const b=document.createElement("div");b.className="bubble "+extra;b.textContent=text;wrap.append(b);messagesEl.append(wrap);return b}
+function openChat(id){activeId=id;messagesEl.innerHTML="";welcome.hidden=true;(active()?.messages||[]).forEach(m=>bubble(m.role,m.content));renderHistory();$("#sidebar").classList.remove("open")}
+function newChat(){activeId=null;messagesEl.innerHTML="";welcome.hidden=false;renderHistory();promptEl.focus()}
+$("#newChat").onclick=newChat;$("#menuToggle").onclick=()=>$("#sidebar").classList.toggle("open");
+document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{promptEl.value=b.dataset.prompt;promptEl.focus()});
+promptEl.addEventListener("input",()=>{promptEl.style.height="auto";promptEl.style.height=Math.min(promptEl.scrollHeight,150)+"px"});
+form.addEventListener("submit",async e=>{e.preventDefault();const text=promptEl.value.trim();if(!text||busy)return;if(!activeId){activeId=String(Date.now());chats.push({id:activeId,title:text.slice(0,42),messages:[]})}const c=active();c.messages.push({role:"user",content:text});welcome.hidden=true;bubble("user",text);promptEl.value="";promptEl.style.height="auto";busy=true;send.disabled=true;const pending=bubble("assistant","Думаю…","typing");
+try{const endpoint=window.SONORA_CONFIG?.chatEndpoint;if(!endpoint)throw new Error("Сначала укажите chatEndpoint в config.js и разверните Supabase Edge Function.");const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(window.SONORA_CONFIG.supabaseAnonKey?{"Authorization":"Bearer "+window.SONORA_CONFIG.supabaseAnonKey,"apikey":window.SONORA_CONFIG.supabaseAnonKey}:{})},body:JSON.stringify({messages:c.messages})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Ошибка сервера");const answer=data.reply||data.output_text||"Не удалось получить ответ.";pending.textContent=answer;pending.classList.remove("typing");c.messages.push({role:"assistant",content:answer})}catch(err){pending.textContent=err.message;pending.classList.remove("typing");pending.classList.add("error")}finally{busy=false;send.disabled=false;save();renderHistory();promptEl.focus()}});
+renderHistory();
+})();
