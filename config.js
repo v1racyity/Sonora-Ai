@@ -1,3 +1,2 @@
-// Укажите URL развёрнутой Supabase Edge Function.
-// Секрет OpenAI API нельзя размещать во frontend-коде.
-window.SONORA_CONFIG = { chatEndpoint: "", supabaseAnonKey: "" };
+// Публичные настройки Supabase. Секрет OpenAI хранится только в Edge Function.
+window.SONORA_CONFIG = { chatEndpoint: "https://gverdtibcpcknuncxhqg.supabase.co/functions/v1/chat", supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2ZXJkdGliY3Bja251bmN4aHFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMDcwNDksImV4cCI6MjExMzU4MzA0OX0.XT_lkGv3VaG2vgS1hVg5_6qQ0NZVYUvwgfHS100cEfU" };
